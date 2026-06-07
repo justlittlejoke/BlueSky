@@ -181,10 +181,6 @@ npm run dev
 ### `backend/.env`
 
 ```env
-# Внешние API
-IQAIR_API_KEY=your_iqair_key_here
-YANDEX_MAPS_API_KEY=your_yandex_key_here
-
 # Сервер
 HOST=0.0.0.0
 PORT=8000
@@ -193,14 +189,6 @@ DEBUG=true
 # Симуляция
 SIMULATION_TICK_INTERVAL_MS=2000   # интервал тика в мс
 DEFAULT_CITY=moscow
-```
-
-### `frontend/.env`
-
-```env
-VITE_API_BASE_URL=http://localhost:8000
-VITE_WS_URL=ws://localhost:8000/ws/simulation
-VITE_YANDEX_MAPS_KEY=your_yandex_key_here
 ```
 
 ---
