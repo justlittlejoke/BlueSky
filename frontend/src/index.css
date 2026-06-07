@@ -1,0 +1,287 @@
+/* ============================================================
+   BlueSky Design System — Dark Editorial Style
+   ============================================================
+   Palette:  near-black #0d0d0f | accent #ff4d1a
+   Fonts:    Unbounded (headings) | Space Mono (body)
+   Effects:  grid-line texture | radial orange glow | noise overlay
+   NO glassmorphism. NO Inter. NO blue.
+   ============================================================ */
+
+/* ---------- Google Fonts already loaded in index.html ---------- */
+
+/* ---------- CSS Custom Properties ---------- */
+:root {
+  --bg:           #0d0d0f;
+  --bg-raised:    #141418;
+  --bg-panel:     #0f0f13;
+  --accent:       #ff4d1a;
+  --accent-dim:   rgba(255, 77, 26, 0.15);
+  --accent-glow:  rgba(255, 77, 26, 0.08);
+  --text:         #e8e6e0;
+  --text-muted:   #7a7870;
+  --text-faint:   #3a3835;
+  --border:       rgba(255, 77, 26, 0.12);
+  --border-bright:rgba(255, 77, 26, 0.35);
+
+  /* Pollution colour stops */
+  --good:    #22c55e;
+  --moderate:#eab308;
+  --unhealthy:#f97316;
+  --hazardous:#ef4444;
+
+  --font-heading: 'Unbounded', sans-serif;
+  --font-body:    'Space Mono', monospace;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --panel-w: 430px;
+  --controls-h: 76px;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 17.5px; /* scale up rem sizes nicely */
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Grid-line texture overlay (full screen pseudo) ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+  background-image:
+    linear-gradient(rgba(255,77,26,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,77,26,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ---------- Noise overlay ---------- */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* ---------- Typography ---------- */
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.1rem; }
+h3 { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent-dim); border-radius: 2px; }
+
+/* ---------- Panel base ---------- */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  position: relative;
+  /* overflow: hidden removed — child panels need overflow-y: auto to scroll */
+}
+
+/* Thin accent top-border decoration */
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.6;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.btn.active, .btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(255,77,26,0.35);
+}
+
+.btn--danger {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.btn--danger:hover {
+  background: #ef4444;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(239,68,68,0.35);
+}
+
+/* ---------- Badge ---------- */
+.badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+}
+.badge--good      { background: rgba(34,197,94,0.15);  color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+.badge--moderate  { background: rgba(234,179,8,0.15);  color: #eab308; border: 1px solid rgba(234,179,8,0.3); }
+.badge--unhealthy { background: rgba(249,115,22,0.15); color: #f97316; border: 1px solid rgba(249,115,22,0.3); }
+.badge--hazardous { background: rgba(239,68,68,0.15);  color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+
+/* ---------- Divider ---------- */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 12px 0;
+}
+
+/* ---------- Radial orange glow behind map ---------- */
+.map-glow {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,77,26,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- Metric value display ---------- */
+.metric-value {
+  font-family: var(--font-heading);
+  font-size: 2.1rem;
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.metric-label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* ---------- Source bar ---------- */
+.source-bar {
+  height: 8px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--bg);
+  display: flex;
+  margin: 6px 0;
+}
+.source-bar__industrial  { background: #a855f7; }
+.source-bar__weather     { background: #3b82f6; }
+
+/* ---------- Forecast chart ---------- */
+.forecast-chart {
+  width: 100%;
+  height: 80px;
+  position: relative;
+}
+
+/* ---------- Pulse animation for hotspots on map ---------- */
+@keyframes pulse-ring {
+  0%   { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.hotspot-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+/* ---------- Slide-in animation for panels ---------- */
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+@keyframes slide-in-bottom {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.animate-slide-right { animation: slide-in-right 0.3s ease forwards; }
+.animate-slide-bottom { animation: slide-in-bottom 0.25s ease forwards; }
+
+/* ---------- Spinner ---------- */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ---------- Connection status dot ---------- */
+.conn-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.conn-dot--on  { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+.conn-dot--off { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+.conn-dot--connecting { background: #eab308; animation: pulse-ring 1s ease-out infinite; }
+
+/* ---------- Yandex Map container ---------- */
+#ymap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
