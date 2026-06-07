@@ -2,8 +2,6 @@ import { useEffect, useRef, useState, useMemo, useCallback } from 'react'
 import { DISTRICTS } from '../../data/moscow_districts'
 import { pm25ToRgba } from '../../utils/helpers'
 
-// ── Load Leaflet from CDN (fallback map engine) ──────────────────────────────
-
 function loadLeaflet() {
   return new Promise((resolve) => {
     if (window.L) { resolve(); return }
@@ -20,8 +18,6 @@ function loadLeaflet() {
     document.head.appendChild(script)
   })
 }
-
-// ── Geo helpers ───────────────────────────────────────────────────────────────
 
 function isPointInPolygon(point, polygon) {
   const [lat, lng] = point
@@ -55,10 +51,6 @@ function no2ToRgba(value, alpha) {
   return `rgba(${r},${g},${b},${alpha})`
 }
 
-// ── Pre-compute which grid cells belong to each district ─────────────────────
-// This is called ONCE when the pollution grid is first available, and the
-// result is reused every tick to avoid O(districts × cells) raycasting.
-
 function buildDistrictCellIndex(pollutionGrid) {
   const cellByKey = {}
   pollutionGrid.forEach(c => { cellByKey[`${c.row},${c.col}`] = c })
@@ -70,7 +62,7 @@ function buildDistrictCellIndex(pollutionGrid) {
     if (inside.length > 0) {
       return { district, keys: inside.map(c => `${c.row},${c.col}`), hasCells: true }
     }
-    // Fallback: nearest cell centroid
+
     const centroid = getDistrictCentroid(district)
     const nearest = pollutionGrid.reduce((prev, curr) => {
       const dp = Math.hypot(prev.center.lat - centroid[0], prev.center.lng - centroid[1])
@@ -81,12 +73,10 @@ function buildDistrictCellIndex(pollutionGrid) {
   })
 }
 
-// ── Component ─────────────────────────────────────────────────────────────────
-
-const OVERLAY_ALPHA = 0.35   // semi-transparent fill
-const STROKE_OPACITY = 0.5    // subtle border
-const UPDATE_INTERVAL = 6000   // ms — min time between overlay redraws
-const WIND_PARTICLES = 60     // fewer particles for smoother FPS
+const OVERLAY_ALPHA = 0.35   
+const STROKE_OPACITY = 0.5    
+const UPDATE_INTERVAL = 6000   
+const WIND_PARTICLES = 60     
 
 export default function CityMap({ cityState, activeLayers, onMapClick }) {
   const containerRef = useRef(null)
@@ -95,28 +85,21 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
   const ymapsReady = useRef(false)
   const [mapType, setMapType] = useState('yandex')
 
-  // Yandex: persistent feature objects, updated in-place where possible
-  const yandexFeaturesRef = useRef([])   // current polygon features
+  const yandexFeaturesRef = useRef([])   
 
-  // Leaflet layer ref
   const leafletPollutionRef = useRef(null)
 
-  // Pre-computed district → cell keys index (built once)
   const districtIndexRef = useRef(null)
 
-  // Store latest cityState in a ref to avoid triggering effects on every WS message
   const cityStateRef = useRef(cityState)
   useEffect(() => { cityStateRef.current = cityState }, [cityState])
 
-  // ── Build district-cell index whenever grid changes ────────────────────────
-  // `cityState.pollution_grid` cell positions never change, so one build suffices.
   useEffect(() => {
     if (cityState?.pollution_grid && !districtIndexRef.current) {
       districtIndexRef.current = buildDistrictCellIndex(cityState.pollution_grid)
     }
   }, [cityState?.pollution_grid])
 
-  // ── Initialise map ─────────────────────────────────────────────────────────
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
 
@@ -131,7 +114,7 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
           try {
             ymapsReady.current = true
             const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer } = window.ymaps3
-            
+
             let YMapMarker
             try {
               const markersModule = await window.ymaps3.import('@yandex/ymaps3-markers@0.0.1')
@@ -212,7 +195,7 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
           onMapClick(hit ? { lat, lng } : null)
         })
         leafletPollutionRef.current = window.L.layerGroup().addTo(leafletMap)
-        
+
         const t1 = document.createElement('div')
         const t2 = document.createElement('div')
         window.L.marker([55.7558, 37.6176], { icon: window.L.divIcon({ html: t1, className: '' }) }).addTo(leafletMap)
@@ -236,7 +219,6 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
     }
   }, [onMapClick, mapType])
 
-  // ── Layer redraw — extracted so it can be called from interval and on-demand ──
   const redrawOverlay = useCallback(() => {
     const state = cityStateRef.current
     if (!state || !mapRef.current) return
@@ -246,13 +228,11 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
     const showOverlay = activeLayers.pm25 || activeLayers.no2
     const key = activeLayers.no2 && !activeLayers.pm25 ? 'no2' : 'pm25'
 
-    // Build a quick lookup: row,col → cell value
     const cellValueMap = {}
     if (showOverlay) {
       state.pollution_grid.forEach(c => { cellValueMap[`${c.row},${c.col}`] = c[key] })
     }
 
-    // Compute district values using pre-built index (O(1) per district)
     const districtValues = showOverlay
       ? districtIndexRef.current.map(entry => {
         const vals = entry.keys.map(k => cellValueMap[k] ?? 0).filter(v => v > 0)
@@ -264,7 +244,6 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
     if (mapType === 'yandex') {
       const { YMapFeature } = window.ymaps3
 
-      // Remove old features cleanly
       yandexFeaturesRef.current.forEach(f => {
         try { mapRef.current.removeChild(f) } catch { }
       })
@@ -299,7 +278,7 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
       }
 
     } else {
-      // Leaflet branch
+
       leafletPollutionRef.current?.clearLayers()
       if (showOverlay && leafletPollutionRef.current) {
         districtValues.forEach(d => {
@@ -320,16 +299,14 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
     }
   }, [activeLayers, mapType])
 
-  // ── Layer update — interval-based instead of per-tick ──────────────────────
   useEffect(() => {
-    // Draw immediately on layer toggle / map type change
+
     redrawOverlay()
-    // Then redraw on a fixed interval to pick up new WS data
+
     const id = setInterval(redrawOverlay, UPDATE_INTERVAL)
     return () => clearInterval(id)
   }, [redrawOverlay])
 
-  // ── Wind particle animation ────────────────────────────────────────────────
   const windRef = useRef(cityState?.wind)
   useEffect(() => {
     windRef.current = cityState?.wind
@@ -375,14 +352,14 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
     let lastZoomDist = null
 
     const draw = () => {
-      // 1. Calculate absolute pixel delta using DOM trackers (bulletproof drag sync)
+
       let dx = 0, dy = 0
       if (mapRef.current && mapRef.current.tracker1) {
         try {
           const rect1 = mapRef.current.tracker1.getBoundingClientRect()
           const px = [rect1.left, rect1.top]
-          
-          let zoomDist = 100 // arbitrary fallback
+
+          let zoomDist = 100 
           if (mapRef.current.tracker2) {
             const rect2 = mapRef.current.tracker2.getBoundingClientRect()
             zoomDist = Math.hypot(rect1.left - rect2.left, rect1.top - rect2.top)
@@ -394,7 +371,7 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
           }
 
           if (lastZoomDist !== null && Math.abs(lastZoomDist - zoomDist) >= 1) {
-            // Zoom changed — clear trails to prevent glitching
+
             ctx.clearRect(0, 0, canvas.width, canvas.height)
             particles.forEach(p => {
               p.x = Math.random() * canvas.width
@@ -407,7 +384,6 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
         } catch (e) {}
       }
 
-      // 2. Shift particles and trails if map panned
       if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
         particles.forEach(p => {
           p.x += dx
@@ -417,15 +393,14 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
         ctx.drawImage(canvas, dx, dy)
       }
 
-      // 3. Smoothly interpolate wind direction and speed
       if (windRef.current) {
         const targetAngle = (windRef.current.direction_deg + 180) % 360
         const targetSpeed = Math.max(0.5, windRef.current.speed_mps * 0.4)
-        
+
         let diff = targetAngle - currentAngle
         if (diff > 180) diff -= 360
         if (diff < -180) diff += 360
-        
+
         currentAngle += diff * 0.02
         currentSpeed += (targetSpeed - currentSpeed) * 0.02
       }
@@ -433,11 +408,10 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
       const baseRad = (currentAngle * Math.PI) / 180
       const spd = currentSpeed
 
-      // 4. Fade existing trails smoothly
       ctx.globalCompositeOperation = 'destination-out'
       ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      
+
       ctx.globalCompositeOperation = 'source-over'
       ctx.lineWidth = 1.5
       ctx.lineCap = 'round'
@@ -445,14 +419,14 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
       time += 1
 
       particles.forEach(p => {
-        // Add curl/turbulence based on screen position and time
+
         const noise = Math.sin(p.x * 0.004 + time * 0.01) * Math.cos(p.y * 0.004) * 0.8
         const currentRad = baseRad + noise
-        
+
         const vx = Math.sin(currentRad) * p.speed * spd
         const vy = -Math.cos(currentRad) * p.speed * spd
 
-        ctx.strokeStyle = `rgba(180, 220, 255, ${p.alpha})` // bluish-white
+        ctx.strokeStyle = `rgba(180, 220, 255, ${p.alpha})` 
         ctx.beginPath()
         ctx.moveTo(p.x, p.y)
         p.x += vx
@@ -462,13 +436,13 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
 
         p.life++
         const buf = 20
-        // Respawn if out of bounds or life ended
+
         if (p.life > p.maxLife || p.x < -buf || p.x > canvas.width + buf || p.y < -buf || p.y > canvas.height + buf) {
           p.x = Math.random() * canvas.width
           p.y = Math.random() * canvas.height
-          
+
           if (p.life <= p.maxLife) {
-            // Out of bounds: spawn at incoming edge for continuous flow
+
             const sinR = Math.sin(baseRad)
             const cosR = Math.cos(baseRad)
             if (Math.abs(sinR) > Math.abs(cosR)) {
@@ -491,7 +465,6 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
     }
   }, [activeLayers.wind])
 
-  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#0d0d0f' }}>
       <div ref={containerRef} id="ymap" style={{ position: 'absolute', inset: 0 }} />
@@ -510,7 +483,6 @@ export default function CityMap({ cityState, activeLayers, onMapClick }) {
   )
 }
 
-// ── Dark map style for Yandex Maps v3 ─────────────────────────────────────────
 const DARK_STYLE = [
   {
     tags: { any: ['landscape', 'landcover'] }, elements: 'geometry',

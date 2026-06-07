@@ -1,14 +1,9 @@
 import { useState } from 'react'
-
 const LAYERS = [
   { key: 'pm25',     label: 'PM2.5',    icon: '🌫️' },
   { key: 'no2',      label: 'NO₂',      icon: '💨' },
   { key: 'wind',     label: 'Ветер',    icon: '🌬️' },
 ]
-
-/**
- * LayerControls — floating top-left panel for toggling map layers.
- */
 export default function LayerControls({ activeLayers, onToggle }) {
   return (
     <div style={{
@@ -20,7 +15,7 @@ export default function LayerControls({ activeLayers, onToggle }) {
       flexDirection: 'column',
       gap: 6,
     }}>
-      {/* Logo */}
+      {}
       <div style={{
         fontFamily: 'var(--font-heading)',
         fontSize: '1.25rem',
@@ -32,7 +27,6 @@ export default function LayerControls({ activeLayers, onToggle }) {
       }}>
         BLUE<span style={{ color: 'var(--text)' }}>SKY</span>
       </div>
-
       {LAYERS.map(({ key, label, icon }) => (
         <button
           key={key}

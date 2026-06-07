@@ -3,13 +3,9 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 
-/**
- * Dynamically inject the Yandex Maps API script using the key from .env
- * This avoids hardcoding the key in index.html and keeps it in one place.
- */
 function loadYandexMaps() {
   return new Promise((resolve, reject) => {
-    // Already loaded
+
     if (window.ymaps3) { resolve(); return }
 
     const apiKey = import.meta.env.VITE_YANDEX_MAPS_API_KEY || ''
@@ -19,7 +15,7 @@ function loadYandexMaps() {
     script.onload  = resolve
     script.onerror = () => {
       console.warn('Yandex Maps failed to load — map tiles will be unavailable')
-      resolve() // don't block the app
+      resolve() 
     }
     document.head.appendChild(script)
   })

@@ -2,13 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { api } from '../../services/api'
 import { pm25Category, fmt } from '../../utils/helpers'
 
-/** Minimum interval between analytics API refreshes (ms) */
 const ANALYTICS_REFRESH_INTERVAL = 30_000
 
-/**
- * AnalyticsPanel — slide-in right panel showing city-wide AQI summary,
- * source attribution, 12-hour forecast chart, hotspots, and suggestions.
- */
 export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
   const [summary, setSummary]   = useState(null)
   const [forecast, setForecast] = useState([])
@@ -47,7 +42,7 @@ export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
       flexDirection: 'column',
       overflow: 'hidden',
     }}>
-      {/* Sticky header */}
+      {}
       <div style={{
         flexShrink: 0,
         display: 'flex',
@@ -60,7 +55,7 @@ export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
         <button className="btn" onClick={onClose} style={{ padding: '4px 10px' }}>✕</button>
       </div>
 
-      {/* Scrollable body */}
+      {}
       <div style={{
         flex: 1,
         minHeight: 0,
@@ -78,7 +73,7 @@ export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
 
         {summary && (
           <>
-            {/* AQI + Pollutant Summary */}
+            {}
             <div className="panel" style={{ padding: 16 }}>
               <h3 style={{ marginBottom: 12 }}>Качество воздуха — Москва</h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -90,7 +85,7 @@ export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
                 </div>
               </div>
 
-              {/* CO2 — full-width row with accent styling */}
+              {}
               <div style={{
                 marginTop: 12,
                 padding: '10px 12px',
@@ -112,7 +107,7 @@ export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
                 <Co2Badge ppm={summary.avg_co2} />
               </div>
 
-              {/* NOAA source note */}
+              {}
               {cityState?.real_co2 != null && (
                 <div style={{ marginTop: 8, fontSize: 9, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
                   <span style={{
@@ -125,13 +120,13 @@ export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
               )}
             </div>
 
-            {/* Source Attribution */}
+            {}
             <div className="panel" style={{ padding: 16 }}>
               <h3 style={{ marginBottom: 10 }}>Источники загрязнения</h3>
               <SourceBreakdown breakdown={summary.source_breakdown} />
             </div>
 
-            {/* Forecast Chart */}
+            {}
             {forecast.length > 0 && (
               <div className="panel" style={{ padding: 16 }}>
                 <h3 style={{ marginBottom: 10 }}>Прогноз PM2.5 / CO₂ (12 ч)</h3>
@@ -139,7 +134,7 @@ export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
               </div>
             )}
 
-            {/* Top Hotspots */}
+            {}
             {summary.top_hotspots?.length > 0 && (
               <div className="panel" style={{ padding: 16 }}>
                 <h3 style={{ marginBottom: 10 }}>Горячие точки</h3>
@@ -149,7 +144,7 @@ export default function AnalyticsPanel({ cityState, isOpen, onClose }) {
               </div>
             )}
 
-            {/* Optimization Suggestions */}
+            {}
             {summary.suggestions?.length > 0 && (
               <div className="panel" style={{ padding: 16 }}>
                 <h3 style={{ marginBottom: 10 }}>Рекомендации</h3>
@@ -174,7 +169,6 @@ function Metric({ value, label }) {
   )
 }
 
-/** CO2 level badge with colour coding by ASHRAE / OSHA thresholds */
 function Co2Badge({ ppm }) {
   if (ppm == null) return null
   let label, color
@@ -224,7 +218,7 @@ function ForecastChart({ points }) {
 
   return (
     <div>
-      {/* PM2.5 bars */}
+      {}
       <div style={{ position: 'relative', height: 80, marginBottom: 6 }}>
         {[0.25, 0.5, 0.75].map(f => (
           <div key={f} style={{
@@ -254,7 +248,7 @@ function ForecastChart({ points }) {
         </div>
       </div>
 
-      {/* CO2 sparkline */}
+      {}
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 32 }}>
         {points.map((p, i) => {
           const co2 = p.co2 ?? 449

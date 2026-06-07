@@ -1,16 +1,11 @@
-/**
- * Utility helpers shared across components.
- */
 
-/** Map congestion level (0-1) to a CSS colour string. */
 export function congestionColor(level) {
-  if (level < 0.3) return '#22c55e'   // green — free flow
-  if (level < 0.6) return '#eab308'   // yellow — moderate
-  if (level < 0.8) return '#f97316'   // orange — heavy
-  return '#ef4444'                     // red — gridlock
+  if (level < 0.3) return '#22c55e'   
+  if (level < 0.6) return '#eab308'   
+  if (level < 0.8) return '#f97316'   
+  return '#ef4444'                     
 }
 
-/** Map PM2.5 µg/m³ to an AQI category label and badge class. */
 export function pm25Category(pm25) {
   if (pm25 <= 12)  return { label: 'Хорошее',      cls: 'badge--good' }
   if (pm25 <= 35)  return { label: 'Умеренное',    cls: 'badge--moderate' }
@@ -18,7 +13,6 @@ export function pm25Category(pm25) {
   return             { label: 'Опасное',      cls: 'badge--hazardous' }
 }
 
-/** Lerp between two hex colours by t (0-1). */
 export function lerpColor(hex1, hex2, t) {
   const parse = h => [
     parseInt(h.slice(1,3),16),
@@ -33,9 +27,8 @@ export function lerpColor(hex1, hex2, t) {
   return `rgb(${r},${g},${b})`
 }
 
-/** Derive rgba from PM2.5 value for heatmap rendering. */
 export function pm25ToRgba(value, alpha = 0.6) {
-  const t = Math.min(value / 150, 1)   // 0 = clean, 1 = 150+ µg/m³
+  const t = Math.min(value / 150, 1)   
   if (t < 0.33) {
     const s = t / 0.33
     return `rgba(${Math.round(34+221*s)},${Math.round(197-72*s)},${Math.round(94-94*s)},${alpha})`
@@ -48,7 +41,6 @@ export function pm25ToRgba(value, alpha = 0.6) {
   }
 }
 
-/** Format a number with unit, capping at reasonable display range. */
 export function fmt(val, unit, decimals = 1) {
   if (val == null) return '—'
   return `${Number(val).toFixed(decimals)} ${unit}`

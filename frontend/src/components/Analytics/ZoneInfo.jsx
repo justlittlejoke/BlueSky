@@ -2,14 +2,6 @@ import { useState, useEffect } from 'react'
 import { api } from '../../services/api'
 import { pm25Category, fmt } from '../../utils/helpers'
 
-/**
- * ZoneInfo — popup shown when user clicks on the map.
- * Fetches detailed zone analysis from backend and displays:
- * - PM2.5 / NO2 / CO2 values with AQI badge
- * - Source attribution bar chart
- * - Natural language explanation (in Russian)
- * - Action suggestions
- */
 export default function ZoneInfo({ coords, onClose }) {
   const [analysis, setAnalysis] = useState(null)
   const [loading, setLoading]   = useState(false)
@@ -40,7 +32,7 @@ export default function ZoneInfo({ coords, onClose }) {
       zIndex: 700,
       padding: 20,
     }}>
-      {/* Header */}
+      {}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
         <div>
           <h2 style={{ fontSize: '0.9rem', marginBottom: 3 }}>Анализ зоны</h2>
@@ -63,7 +55,7 @@ export default function ZoneInfo({ coords, onClose }) {
 
       {analysis && (
         <>
-          {/* Pollution values — 4 cols: PM2.5, NO2, CO2, AQI badge */}
+          {}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: 12, marginBottom: 16, alignItems: 'end' }}>
             <ValueBlock value={fmt(analysis.pm25, '')} unit="PM2.5 мкг/м³" />
             <ValueBlock value={fmt(analysis.no2,  '')} unit="NO₂ мкг/м³" />
@@ -75,7 +67,7 @@ export default function ZoneInfo({ coords, onClose }) {
 
           <div className="divider" />
 
-          {/* Source attribution */}
+          {}
           <div style={{ marginBottom: 14 }}>
             <h3 style={{ marginBottom: 8, fontSize: '0.7rem' }}>Источники загрязнения</h3>
             <AttributionBars
@@ -86,7 +78,7 @@ export default function ZoneInfo({ coords, onClose }) {
 
           <div className="divider" />
 
-          {/* AI explanation */}
+          {}
           <div style={{ marginBottom: 14 }}>
             <h3 style={{ marginBottom: 6, fontSize: '0.7rem' }}>Объяснение</h3>
             <p style={{ fontSize: 11, lineHeight: 1.6, color: 'var(--text-muted)' }}>
@@ -94,7 +86,7 @@ export default function ZoneInfo({ coords, onClose }) {
             </p>
           </div>
 
-          {/* Suggestions */}
+          {}
           {analysis.suggestions?.length > 0 && (
             <div>
               <h3 style={{ marginBottom: 8, fontSize: '0.7rem' }}>Рекомендации</h3>
@@ -126,7 +118,6 @@ function ValueBlock({ value, unit }) {
   )
 }
 
-/** CO2 value block with colour-coded level indicator */
 function Co2Block({ ppm }) {
   if (ppm == null) return <ValueBlock value="—" unit="CO₂ ppm" />
 

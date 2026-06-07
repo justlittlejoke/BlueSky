@@ -27,45 +27,45 @@ export default function App() {
 
   const handleMapClick = useCallback((coords) => {
     setClickedCoords(coords)
-    setAnalyticsOpen(false)  // close analytics when clicking map
+    setAnalyticsOpen(false)  
   }, [])
 
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
 
-      {/* Radial orange glow centred on map */}
+      {}
       <div className="map-glow" style={{ top: '45%', left: '45%' }} />
 
-      {/* Base map — full screen */}
+      {}
       <CityMap
         cityState={cityState}
         activeLayers={activeLayers}
         onMapClick={handleMapClick}
       />
 
-      {/* Layer toggles — top left */}
+      {}
       <LayerControls
         activeLayers={activeLayers}
         onToggle={toggleLayer}
       />
 
-      {/* Top-right status strip */}
+      {}
       <TopBar cityState={cityState} wsStatus={status} />
 
-      {/* Analytics slide-in panel — right */}
+      {}
       <AnalyticsPanel
         cityState={cityState}
         isOpen={analyticsOpen}
         onClose={() => setAnalyticsOpen(false)}
       />
 
-      {/* Zone info popup — on map click */}
+      {}
       <ZoneInfo
         coords={clickedCoords}
         onClose={() => setClickedCoords(null)}
       />
 
-      {/* Bottom simulation controls bar */}
+      {}
       <SimulationControls
         cityState={cityState}
         wsStatus={status}
@@ -79,7 +79,6 @@ export default function App() {
   )
 }
 
-/** Thin top-right info strip showing live city metrics */
 function TopBar({ cityState, wsStatus }) {
   if (!cityState) return null
 
@@ -90,7 +89,6 @@ function TopBar({ cityState, wsStatus }) {
   const realPm25 = cityState.real_pm25
   const realAqi  = cityState.real_aqi
 
-  // Fallback to simulated average if IQAir data isn't available yet
   const pm25Display = realPm25 != null
     ? `${realPm25.toFixed(1)} µg`
     : cityState.pollution_grid
@@ -131,7 +129,7 @@ function MetricPill({ label, value, color, sub, subColor }) {
       <div style={{ fontSize: 10.5, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
         {label}
       </div>
-      {/* Value row: main value + optional inline sub to the right */}
+      {}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
         <div style={{
           fontFamily: 'var(--font-heading)',

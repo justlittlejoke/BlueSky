@@ -1,10 +1,5 @@
-/**
- * API service — all HTTP calls to the FastAPI backend.
- * Base URL comes from Vite env so it works both in dev (proxy) and prod.
- */
 
 const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000'
-
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
@@ -13,7 +8,6 @@ async function request(path, options = {}) {
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`)
   return res.json()
 }
-
 export const api = {
   getState:        ()           => request('/api/state'),
   getForecast:     (hours = 6) => request(`/api/forecast?hours=${hours}`),
